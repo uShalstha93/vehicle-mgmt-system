@@ -57,17 +57,16 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                   href={item.href}
                   onClick={() => onClose()}
                   data-testid={`link-${item.name.toLowerCase()}`}
-                >
-                  <a className={`
+                  className={`
                     group flex items-center px-2 py-2 text-sm font-medium rounded-md
                     ${isActive(item.href)
                       ? 'bg-primary text-primary-foreground'
                       : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
                     }
-                  `}>
-                    <i className={`${item.icon} mr-3 text-lg`}></i>
-                    {item.name}
-                  </a>
+                  `}
+                >
+                  <i className={`${item.icon} mr-3 text-lg`}></i>
+                  {item.name}
                 </Link>
               ))}
             </nav>

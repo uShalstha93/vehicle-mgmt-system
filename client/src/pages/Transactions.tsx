@@ -62,7 +62,7 @@ export default function Transactions() {
     return vehicle ? `${vehicle.vehicleNumber} - ${vehicle.model}` : 'Unknown Vehicle';
   };
 
-  const filteredTransactions = selectedVehicleId 
+  const filteredTransactions = selectedVehicleId && selectedVehicleId !== 'all'
     ? transactions.filter((t: any) => t.vehicleId === selectedVehicleId)
     : transactions;
 
@@ -101,7 +101,7 @@ export default function Transactions() {
                   <SelectValue placeholder="Filter by vehicle" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Vehicles</SelectItem>
+                  <SelectItem value="all">All Vehicles</SelectItem>
                   {vehicles.map((vehicle: any) => (
                     <SelectItem key={vehicle.id} value={vehicle.id}>
                       {vehicle.vehicleNumber} - {vehicle.model}
