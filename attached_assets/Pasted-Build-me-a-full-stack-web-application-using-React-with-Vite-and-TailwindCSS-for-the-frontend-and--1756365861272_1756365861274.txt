@@ -1,0 +1,75 @@
+Build me a full-stack web application using React (with Vite) and TailwindCSS for the frontend, and Express.js with Node.js and MySQL for the backend. The application should manage a system for vehicles with the following features:
+
+Backend (Express.js + MySQL + Node.js)
+
+Database Design
+
+vehicles table (id, vehicle_number, type, model, year, status, created_at).
+
+transactions table (id, vehicle_id, type [expense/income], description, amount, date, created_at).
+
+API Endpoints
+
+POST /vehicles → Add a new vehicle.
+
+GET /vehicles → Fetch all vehicles.
+
+GET /vehicles/:id → Fetch details of a vehicle with transactions.
+
+PUT /vehicles/:id → Update vehicle info.
+
+DELETE /vehicles/:id → Remove a vehicle.
+
+POST /transactions → Add a transaction (linked to a vehicle).
+
+GET /transactions/:vehicleId → Get all transactions for a specific vehicle.
+
+GET /reports/profit/:vehicleId → Calculate profit (sum of income - sum of expenses) for a specific vehicle.
+
+GET /reports/overall → Get overall profit/loss for all vehicles.
+
+Business Logic
+
+Validation for inputs (e.g., no negative amounts).
+
+Use prepared statements or ORM (e.g., Sequelize/Knex) to prevent SQL injection.
+
+Frontend (React + Vite + TailwindCSS)
+
+Dashboard Page
+
+Display summary of vehicles and overall profit/loss.
+
+Quick stats cards (total vehicles, total income, total expenses, net profit).
+
+Vehicle Management Page
+
+Add/Edit/Delete vehicles.
+
+Table listing all vehicles with action buttons.
+
+Transaction Page
+
+For each vehicle, show transaction history (income/expenses).
+
+Form to add new transaction.
+
+Show running balance/profit per vehicle.
+
+Reports Page
+
+Show profit/loss report for each vehicle.
+
+Filters by date range.
+
+Export report as PDF/CSV.
+
+Tech Requirements
+
+Frontend: React (Vite), TailwindCSS, Axios for API calls, React Router for navigation.
+
+Backend: Node.js, Express.js, MySQL, JWT authentication for security.
+
+Database: MySQL schema with proper relationships (foreign key from transactions.vehicle_id → vehicles.id).
+
+Deployment Ready: .env support for DB credentials, modular structure.
