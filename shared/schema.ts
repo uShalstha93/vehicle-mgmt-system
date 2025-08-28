@@ -6,6 +6,7 @@ import { z } from "zod";
 
 export const vehicleStatusEnum = pgEnum('vehicle_status', ['active', 'maintenance', 'inactive']);
 export const transactionTypeEnum = pgEnum('transaction_type', ['income', 'expense']);
+export const paymentModeEnum = pgEnum('payment_mode', ['cash', 'bank']);
 
 export const vehicles = pgTable("vehicles", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -23,7 +24,17 @@ export const transactions = pgTable("transactions", {
   type: transactionTypeEnum("type").notNull(),
   description: text("description").notNull(),
   amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  paymentMode: paymentModeEnum("payment_mode").notNull().default('cash'),
   date: timestamp("date").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const assets = pgTable("assets", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  type: text("type").notNull(), // cash, bank_account, investment, etc.
+  currentBalance: decimal("current_balance", { precision: 15, scale: 2 }).notNull().default('0'),
+  description: text("description"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -36,6 +47,10 @@ export const transactionRelations = relations(transactions, ({ one }) => ({
     fields: [transactions.vehicleId],
     references: [vehicles.id],
   }),
+}));
+
+export const assetRelations = relations(assets, ({ many }) => ({
+  transactions: many(transactions),
 }));
 
 export const insertVehicleSchema = createInsertSchema(vehicles).omit({
@@ -55,10 +70,17 @@ export const insertTransactionSchema = createInsertSchema(transactions).omit({
   }),
 });
 
+export const insertAssetSchema = createInsertSchema(assets).omit({
+  id: true,
+  createdAt: true,
+});
+
 export type InsertVehicle = z.infer<typeof insertVehicleSchema>;
 export type Vehicle = typeof vehicles.$inferSelect;
 export type InsertTransaction = z.infer<typeof insertTransactionSchema>;
 export type Transaction = typeof transactions.$inferSelect;
+export type InsertAsset = z.infer<typeof insertAssetSchema>;
+export type Asset = typeof assets.$inferSelect;
 
 export type VehicleWithTransactions = Vehicle & {
   transactions: Transaction[];

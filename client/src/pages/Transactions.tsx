@@ -135,6 +135,7 @@ export default function Transactions() {
                       <TableHead>Date</TableHead>
                       <TableHead>Vehicle</TableHead>
                       <TableHead>Type</TableHead>
+                      <TableHead>Payment Mode</TableHead>
                       <TableHead>Description</TableHead>
                       <TableHead className="text-right">Amount</TableHead>
                     </TableRow>
@@ -155,6 +156,14 @@ export default function Transactions() {
                             }`}></div>
                             <span className="capitalize" data-testid={`text-transaction-type-${transaction.id}`}>
                               {transaction.type}
+                            </span>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center space-x-2">
+                            <i className={`fas ${transaction.paymentMode === 'cash' ? 'fa-money-bill' : 'fa-university'} text-muted-foreground`}></i>
+                            <span className="capitalize" data-testid={`text-payment-mode-${transaction.id}`}>
+                              {transaction.paymentMode}
                             </span>
                           </div>
                         </TableCell>

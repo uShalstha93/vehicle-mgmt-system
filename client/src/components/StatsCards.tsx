@@ -4,6 +4,7 @@ interface StatsCardsProps {
     totalIncome: number;
     totalExpenses: number;
     netProfit: number;
+    totalAssets: number;
   };
 }
 
@@ -24,6 +25,12 @@ export default function StatsCards({ stats }: StatsCardsProps) {
       value: stats.totalVehicles.toString(),
       icon: 'fas fa-car text-primary text-2xl',
       testId: 'stat-total-vehicles'
+    },
+    {
+      title: 'Total Assets',
+      value: stats.totalAssets.toString(),
+      icon: 'fas fa-wallet text-primary text-2xl',
+      testId: 'stat-total-assets'
     },
     {
       title: 'Total Income',
@@ -49,7 +56,7 @@ export default function StatsCards({ stats }: StatsCardsProps) {
   ];
 
   return (
-    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 mb-8">
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5 mb-8">
       {cards.map((card) => (
         <div key={card.title} className="bg-card overflow-hidden shadow rounded-lg border border-border">
           <div className="p-5">

@@ -26,6 +26,11 @@ export default function Reports() {
     queryFn: reportApi.getOverallProfit,
   });
 
+  const { data: paymentModeData } = useQuery({
+    queryKey: ['/api/reports/payment-modes'],
+    queryFn: () => fetch('/api/reports/payment-modes').then(res => res.json()),
+  });
+
   const { data: filteredTransactions = [] } = useQuery({
     queryKey: ['/api/transactions', startDate, endDate],
     queryFn: () => transactionApi.getByDateRange(startDate, endDate),
@@ -40,7 +45,7 @@ export default function Reports() {
   };
 
   const exportToCsv = () => {
-    const headers = ['Date', 'Vehicle', 'Type', 'Description', 'Amount'];
+    const headers = ['Date', 'Vehicle', 'Type', 'Payment Mode', 'Description', 'Amount'];
     const csvContent = [
       headers.join(','),
       ...filteredTransactions.map((t: any) => {
@@ -49,6 +54,7 @@ export default function Reports() {
           new Date(t.date).toLocaleDateString(),
           `"${vehicle ? `${vehicle.vehicleNumber} - ${vehicle.model}` : 'Unknown Vehicle'}"`,
           t.type,
+          t.paymentMode || 'cash',
           `"${t.description}"`,
           t.amount
         ].join(',');
@@ -200,7 +206,7 @@ export default function Reports() {
             </Card>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
             <Card>
               <CardHeader>
                 <CardTitle data-testid="text-overall-summary-title">Overall Summary</CardTitle>
@@ -255,6 +261,41 @@ export default function Reports() {
                     <span className="font-medium">Period Profit:</span>
                     <span className={`font-bold ${periodStats.profit >= 0 ? 'text-green-600' : 'text-red-600'}`} data-testid="text-period-profit">
                       {formatCurrency(periodStats.profit)}
+                    </span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle data-testid="text-payment-mode-title">Payment Mode Breakdown</CardTitle>
+                <p className="text-sm text-muted-foreground">Total by payment method</p>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="flex justify-between">
+                    <div className="flex items-center space-x-2">
+                      <i className="fas fa-money-bill text-green-600"></i>
+                      <span className="text-muted-foreground">Cash:</span>
+                    </div>
+                    <span className="font-medium text-foreground" data-testid="text-cash-total">
+                      {formatCurrency(paymentModeData?.cash || 0)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <div className="flex items-center space-x-2">
+                      <i className="fas fa-university text-blue-600"></i>
+                      <span className="text-muted-foreground">Bank:</span>
+                    </div>
+                    <span className="font-medium text-foreground" data-testid="text-bank-total">
+                      {formatCurrency(paymentModeData?.bank || 0)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between border-t pt-4">
+                    <span className="font-medium">Total:</span>
+                    <span className="font-bold text-foreground" data-testid="text-payment-mode-total">
+                      {formatCurrency((paymentModeData?.cash || 0) + (paymentModeData?.bank || 0))}
                     </span>
                   </div>
                 </div>

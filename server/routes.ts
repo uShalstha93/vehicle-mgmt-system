@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertVehicleSchema, insertTransactionSchema } from "@shared/schema";
+import { insertVehicleSchema, insertTransactionSchema, insertAssetSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -120,6 +120,73 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const profit = await storage.getOverallProfit();
       res.json(profit);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Asset routes
+  app.get("/api/assets", async (req, res) => {
+    try {
+      const assets = await storage.getAllAssets();
+      res.json(assets);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/assets/:id", async (req, res) => {
+    try {
+      const asset = await storage.getAsset(req.params.id);
+      if (!asset) {
+        return res.status(404).json({ error: "Asset not found" });
+      }
+      res.json(asset);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/assets", async (req, res) => {
+    try {
+      const assetData = insertAssetSchema.parse(req.body);
+      const asset = await storage.createAsset(assetData);
+      res.json(asset);
+    } catch (error: any) {
+      res.status(400).json({ error: error.message });
+    }
+  });
+
+  app.put("/api/assets/:id", async (req, res) => {
+    try {
+      const assetData = insertAssetSchema.partial().parse(req.body);
+      const asset = await storage.updateAsset(req.params.id, assetData);
+      if (!asset) {
+        return res.status(404).json({ error: "Asset not found" });
+      }
+      res.json(asset);
+    } catch (error: any) {
+      res.status(400).json({ error: error.message });
+    }
+  });
+
+  app.delete("/api/assets/:id", async (req, res) => {
+    try {
+      const deleted = await storage.deleteAsset(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ error: "Asset not found" });
+      }
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Payment mode stats
+  app.get("/api/reports/payment-modes", async (req, res) => {
+    try {
+      const stats = await storage.getPaymentModeStats();
+      res.json(stats);
     } catch (error: any) {
       res.status(500).json({ error: error.message });
     }

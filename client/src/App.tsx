@@ -7,6 +7,7 @@ import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/Dashboard";
 import Vehicles from "@/pages/Vehicles";
 import Transactions from "@/pages/Transactions";
+import Assets from "@/pages/Assets";
 import Reports from "@/pages/Reports";
 
 function Router() {
@@ -15,6 +16,7 @@ function Router() {
       <Route path="/" component={Dashboard} />
       <Route path="/vehicles" component={Vehicles} />
       <Route path="/transactions" component={Transactions} />
+      <Route path="/assets" component={Assets} />
       <Route path="/reports" component={Reports} />
       <Route component={NotFound} />
     </Switch>

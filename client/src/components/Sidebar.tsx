@@ -12,6 +12,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
     { name: 'Dashboard', href: '/', icon: 'fas fa-tachometer-alt' },
     { name: 'Vehicles', href: '/vehicles', icon: 'fas fa-car' },
     { name: 'Transactions', href: '/transactions', icon: 'fas fa-receipt' },
+    { name: 'Assets', href: '/assets', icon: 'fas fa-wallet' },
     { name: 'Reports', href: '/reports', icon: 'fas fa-chart-line' },
   ];
 

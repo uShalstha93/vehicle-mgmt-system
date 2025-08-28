@@ -30,6 +30,7 @@ export default function TransactionForm({ isOpen, onClose, onSubmit, selectedVeh
       type: 'income' as const,
       description: '',
       amount: '',
+      paymentMode: 'cash' as const,
       date: new Date().toISOString().split('T')[0],
     },
   });
@@ -109,6 +110,28 @@ export default function TransactionForm({ isOpen, onClose, onSubmit, selectedVeh
                   <FormControl>
                     <Textarea placeholder="Enter transaction description" {...field} data-testid="textarea-transaction-description" />
                   </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="paymentMode"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Payment Mode</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger data-testid="select-payment-mode">
+                        <SelectValue />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="cash">Cash</SelectItem>
+                      <SelectItem value="bank">Bank</SelectItem>
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}

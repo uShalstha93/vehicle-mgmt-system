@@ -1,4 +1,4 @@
-import { vehicles, transactions, users, type Vehicle, type InsertVehicle, type Transaction, type InsertTransaction, type VehicleWithTransactions, type User, type InsertUser } from "@shared/schema";
+import { vehicles, transactions, assets, users, type Vehicle, type InsertVehicle, type Transaction, type InsertTransaction, type VehicleWithTransactions, type Asset, type InsertAsset, type User, type InsertUser } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, sum, and, gte, lte, sql } from "drizzle-orm";
 
@@ -21,14 +21,23 @@ export interface IStorage {
   getAllTransactions(): Promise<Transaction[]>;
   getTransactionsByDateRange(startDate: Date, endDate: Date): Promise<Transaction[]>;
 
+  // Asset methods
+  getAllAssets(): Promise<Asset[]>;
+  getAsset(id: string): Promise<Asset | undefined>;
+  createAsset(asset: InsertAsset): Promise<Asset>;
+  updateAsset(id: string, asset: Partial<InsertAsset>): Promise<Asset | undefined>;
+  deleteAsset(id: string): Promise<boolean>;
+
   // Report methods
   getVehicleProfit(vehicleId: string): Promise<{ income: number; expenses: number; profit: number }>;
   getOverallProfit(): Promise<{ income: number; expenses: number; profit: number }>;
+  getPaymentModeStats(): Promise<{ cash: number; bank: number }>;
   getDashboardStats(): Promise<{
     totalVehicles: number;
     totalIncome: number;
     totalExpenses: number;
     netProfit: number;
+    totalAssets: number;
   }>;
 }
 
@@ -164,13 +173,64 @@ export class DatabaseStorage implements IStorage {
     return { income, expenses, profit };
   }
 
+  // Asset methods
+  async getAllAssets(): Promise<Asset[]> {
+    return await db.select().from(assets).orderBy(desc(assets.createdAt));
+  }
+
+  async getAsset(id: string): Promise<Asset | undefined> {
+    const [asset] = await db.select().from(assets).where(eq(assets.id, id));
+    return asset || undefined;
+  }
+
+  async createAsset(asset: InsertAsset): Promise<Asset> {
+    const [newAsset] = await db
+      .insert(assets)
+      .values(asset)
+      .returning();
+    return newAsset;
+  }
+
+  async updateAsset(id: string, asset: Partial<InsertAsset>): Promise<Asset | undefined> {
+    const [updatedAsset] = await db
+      .update(assets)
+      .set(asset)
+      .where(eq(assets.id, id))
+      .returning();
+    return updatedAsset || undefined;
+  }
+
+  async deleteAsset(id: string): Promise<boolean> {
+    const result = await db.delete(assets).where(eq(assets.id, id));
+    return (result.rowCount || 0) > 0;
+  }
+
+  async getPaymentModeStats(): Promise<{ cash: number; bank: number }> {
+    const cashResult = await db
+      .select({ total: sum(transactions.amount) })
+      .from(transactions)
+      .where(eq(transactions.paymentMode, 'cash'));
+
+    const bankResult = await db
+      .select({ total: sum(transactions.amount) })
+      .from(transactions)
+      .where(eq(transactions.paymentMode, 'bank'));
+
+    return {
+      cash: parseFloat(cashResult[0]?.total || '0'),
+      bank: parseFloat(bankResult[0]?.total || '0'),
+    };
+  }
+
   async getDashboardStats(): Promise<{
     totalVehicles: number;
     totalIncome: number;
     totalExpenses: number;
     netProfit: number;
+    totalAssets: number;
   }> {
     const vehicleCount = await db.select({ count: sql<number>`count(*)` }).from(vehicles);
+    const assetCount = await db.select({ count: sql<number>`count(*)` }).from(assets);
     
     const { income, expenses, profit } = await this.getOverallProfit();
 
@@ -179,6 +239,7 @@ export class DatabaseStorage implements IStorage {
       totalIncome: income,
       totalExpenses: expenses,
       netProfit: profit,
+      totalAssets: assetCount[0]?.count || 0,
     };
   }
 }
