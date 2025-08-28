@@ -35,10 +35,9 @@ export default function TransactionForm({ isOpen, onClose, onSubmit, selectedVeh
   });
 
   const handleSubmit = (data: any) => {
-    // Convert date string to Date object and ensure amount is string
+    // Ensure amount is string, let schema handle date conversion
     const submitData = {
       ...data,
-      date: new Date(data.date + 'T00:00:00'),
       amount: data.amount.toString(),
     };
     onSubmit(submitData);

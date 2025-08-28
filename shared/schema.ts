@@ -46,6 +46,13 @@ export const insertVehicleSchema = createInsertSchema(vehicles).omit({
 export const insertTransactionSchema = createInsertSchema(transactions).omit({
   id: true,
   createdAt: true,
+}).extend({
+  date: z.union([z.string(), z.date()]).transform((val) => {
+    if (typeof val === 'string') {
+      return new Date(val);
+    }
+    return val;
+  }),
 });
 
 export type InsertVehicle = z.infer<typeof insertVehicleSchema>;
